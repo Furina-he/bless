@@ -5,7 +5,10 @@
   padding: 0;
   font-weight: 300;
 }
+html,
 body {
+  min-height: 100%;
+  background: #ee9ca7;
   font-family:"Microsoft YaHei";
   color: white;
   font-weight: 300;
@@ -123,6 +126,23 @@ form button {
 }
 form button:hover {
   background-color: #f5f7f9;
+}
+.page-transition-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: #ee9ca7;
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+.page-is-leaving .page-transition-cover {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-cover {
+    transition: none;
+  }
 }
 .bg-bubbles {
   position: absolute;

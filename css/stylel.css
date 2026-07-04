@@ -1,7 +1,13 @@
 
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background: #ee9ca7;
+}
+
 body {
   font-family: "Avenir", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  background: #79a8ae;
   color: #666;
   font-size: 16px;
   line-height: 1.5em;
@@ -50,6 +56,26 @@ body,
   background: -o-linear-gradient(top, rgb(238, 156, 167) 0%, rgb(238, 156, 167) 120%);
   background: -ms-linear-gradient(top, rgb(238, 156, 167) 0%, rgb(238, 156, 167) 120%);
   background: linear-gradient(top, rgb(238, 156, 167) 0%, rgb(238, 156, 167) 120%);
+}
+
+.page-transition-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: #ee9ca7;
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+
+.page-is-leaving .page-transition-cover {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-cover {
+    transition: none;
+  }
 }
 
 .body--ready .overlay {

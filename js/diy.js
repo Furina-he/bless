@@ -7,7 +7,11 @@ $(function(){
     function openSurpriseVideo(delay) {
         window.clearTimeout(surpriseTimer);
         surpriseTimer = window.setTimeout(function () {
-            window.location.href = './EasterEgg.html';
+            if (window.smoothPageTransition) {
+                window.smoothPageTransition('./EasterEgg.html');
+            } else {
+                window.location.href = './EasterEgg.html';
+            }
         }, delay);
     }
 

@@ -1,3 +1,8 @@
+html,
+body {
+    background: #ee9ca7;
+}
+
 #fp-nav ul li a.active span,
 .fp-slidesNav ul li a.active span {
     background: #fff;
@@ -12,6 +17,23 @@
     background: -webkit-linear-gradient(top left, #ee9ca7 0%, #ee9ca7 100%);
     background: linear-gradient(to bottom right, #ee9ca7 0%, #ee9ca7 100%);
     opacity: 0.9;
+}
+.page-transition-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: #ee9ca7;
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+.page-is-leaving .page-transition-cover {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-cover {
+    transition: none;
+  }
 }
 .bg-bubbles {
   position: absolute;

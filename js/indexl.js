@@ -4,6 +4,7 @@ var BIRTHDAY_REDIRECT_FRAME = 1300;
 var S = {
   init: function () {
     var m=0;
+    var isRedirecting = false;
     var action = window.location.href,
         i = action.indexOf('?a=');
 
@@ -20,8 +21,13 @@ var S = {
             m++;
       S.Shape.render();
       //console.log(m);
-      if(m >= BIRTHDAY_REDIRECT_FRAME){
-        window.location.href="../html/BirthdayCake.html";
+      if(m >= BIRTHDAY_REDIRECT_FRAME && !isRedirecting){
+        isRedirecting = true;
+        if (window.smoothPageTransition) {
+          window.smoothPageTransition("../html/BirthdayCake.html");
+        } else {
+          window.location.href="../html/BirthdayCake.html";
+        }
       }
     });
 

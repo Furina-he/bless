@@ -1,4 +1,11 @@
 
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  background: #ee9ca7;
+}
+
 body {
 	display:block;
 	margin:0px;
@@ -20,6 +27,23 @@ body {
   background: #ee9ca7;
   background: -webkit-linear-gradient(top left, #ee9ca7 0%, #ee9ca7 100%);
   background: linear-gradient(to bottom right, #ee9ca7 0%, #ee9ca7 100%);
+}
+.page-transition-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: #ee9ca7;
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+.page-is-leaving .page-transition-cover {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-cover {
+    transition: none;
+  }
 }
 .velas {
   background: #ffffff;
