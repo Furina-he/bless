@@ -13,6 +13,23 @@ body {
   line-height: 1.5em;
 }
 
+@media (max-width: 768px) {
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    min-height: 100dvh;
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  .canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+  }
+}
+
 h1 {
   color: #111;
   margin: 0 0 12px 0;
@@ -65,7 +82,7 @@ body,
   pointer-events: none;
   background: #ee9ca7;
   opacity: 0;
-  transition: opacity 360ms ease;
+  transition: opacity 180ms ease;
 }
 
 .page-is-leaving .page-transition-cover {
@@ -353,4 +370,38 @@ body,
 
 .touch .ui-input {
   display: none;
+}
+
+.birthday-countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: clamp(128px, 34vw, 320px);
+  font-weight: 800;
+  line-height: 1;
+  text-shadow:
+    0 1px 0 rgba(123, 47, 71, 0.18),
+    0 14px 36px rgba(123, 47, 71, 0.28);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 220ms ease,
+    transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.birthday-countdown.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .birthday-countdown {
+    transition: none;
+  }
 }

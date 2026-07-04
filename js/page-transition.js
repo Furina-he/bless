@@ -1,7 +1,7 @@
 (function () {
   var COVER_CLASS = 'page-transition-cover';
   var LEAVING_CLASS = 'page-is-leaving';
-  var DEFAULT_DELAY = 360;
+  var DEFAULT_DELAY = 180;
 
   function ensureCover() {
     var cover = document.querySelector('.' + COVER_CLASS);

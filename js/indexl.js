@@ -1,34 +1,76 @@
+var IS_MOBILE = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
 var BIRTHDAY_MESSAGE_DELAY = 2800;
-var BIRTHDAY_REDIRECT_FRAME = 1300;
+var BIRTHDAY_COUNTDOWN_START_DELAY = BIRTHDAY_MESSAGE_DELAY * 4;
+var BIRTHDAY_COUNTDOWN_STEP_DELAY = 1100;
+var BIRTHDAY_REDIRECT_DELAY = BIRTHDAY_COUNTDOWN_START_DELAY + BIRTHDAY_COUNTDOWN_STEP_DELAY * 3 + 1600;
+var TARGET_FRAME_INTERVAL = IS_MOBILE ? 1000 / 30 : 1000 / 60;
 
 var S = {
   init: function () {
-    var m=0;
     var isRedirecting = false;
     var action = window.location.href,
         i = action.indexOf('?a=');
+    var hasCustomAction = i !== -1;
 
     S.Drawing.init('.canvas');
     document.body.classList.add('body--ready');
 
-    if (i !== -1) {
+    if (hasCustomAction) {
       S.UI.simulate(decodeURI(action).substring(i + 3));
     } else {
-      S.UI.simulate('Hi 熊钰林|祝你|生日快乐|happy birthday|#countdown 3||');
+      S.UI.simulate('Hi 熊钰林|祝你|生日快乐|happy birthday');
     }
 
-    S.Drawing.loop(function () {
-            m++;
-      S.Shape.render();
-      //console.log(m);
-      if(m >= BIRTHDAY_REDIRECT_FRAME && !isRedirecting){
-        isRedirecting = true;
-        if (window.smoothPageTransition) {
-          window.smoothPageTransition("../html/BirthdayCake.html");
-        } else {
-          window.location.href="../html/BirthdayCake.html";
-        }
+    function goToCake(delay) {
+      if (isRedirecting) {
+        return;
       }
+
+      isRedirecting = true;
+      if (window.smoothPageTransition) {
+        window.smoothPageTransition("../html/BirthdayCake.html", delay);
+      } else {
+        window.location.href="../html/BirthdayCake.html";
+      }
+    }
+
+    function showBirthdayCountdown() {
+      var countdown = document.querySelector('.birthday-countdown');
+
+      if (!countdown) {
+        countdown = document.createElement('div');
+        countdown.className = 'birthday-countdown';
+        countdown.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(countdown);
+      }
+
+      [3, 2, 1].forEach(function (number, index) {
+        window.setTimeout(function () {
+          countdown.textContent = number;
+          countdown.classList.remove('is-visible');
+          countdown.offsetWidth;
+          countdown.classList.add('is-visible');
+          S.Shape.switchShape(S.ShapeBuilder.letter(number), true);
+
+          window.setTimeout(function () {
+            if (countdown.textContent === String(number)) {
+              countdown.classList.remove('is-visible');
+            }
+          }, BIRTHDAY_COUNTDOWN_STEP_DELAY - 180);
+        }, index * BIRTHDAY_COUNTDOWN_STEP_DELAY);
+      });
+    }
+
+    if (!hasCustomAction) {
+      window.setTimeout(showBirthdayCountdown, BIRTHDAY_COUNTDOWN_START_DELAY);
+    }
+
+    window.setTimeout(function () {
+      goToCake(120);
+    }, BIRTHDAY_REDIRECT_DELAY);
+
+    S.Drawing.loop(function () {
+      S.Shape.render();
     });
 
   }
@@ -38,7 +80,8 @@ var S = {
 S.Drawing = (function () {
   var canvas,
       context,
-      renderFn
+      renderFn,
+      lastFrameTime = 0,
       requestFrame = window.requestAnimationFrame       ||
                      window.webkitRequestAnimationFrame ||
                      window.mozRequestAnimationFrame    ||
@@ -59,16 +102,34 @@ S.Drawing = (function () {
       });
     },
 
-    loop: function (fn) {
+    loop: function (fn, time) {
+      if (!IS_MOBILE) {
+        renderFn = !renderFn ? fn : renderFn;
+        this.clearFrame();
+        renderFn();
+        requestFrame.call(window, this.loop.bind(this));
+        return;
+      }
+
+      if (typeof fn === 'number') {
+        time = fn;
+        fn = null;
+      }
+
       renderFn = !renderFn ? fn : renderFn;
-      this.clearFrame();
-      renderFn();
+
+      if (!IS_MOBILE || !lastFrameTime || !time || time - lastFrameTime >= TARGET_FRAME_INTERVAL) {
+        lastFrameTime = time || Date.now();
+        this.clearFrame();
+        renderFn();
+      }
+
       requestFrame.call(window, this.loop.bind(this));
     },
 
     adjustCanvas: function () {
-      canvas.width = window.innerWidth-20;
-      canvas.height = window.innerHeight-20;
+      canvas.width = Math.max(1, window.innerWidth - (IS_MOBILE ? 0 : 20));
+      canvas.height = Math.max(1, window.innerHeight - (IS_MOBILE ? 0 : 20));
     },
 
     clearFrame: function () {
@@ -483,11 +544,11 @@ S.Dot.prototype = {
 
 
 S.ShapeBuilder = (function () {
-  var gap = 13,
+  var gap = IS_MOBILE ? 18 : 13,
       shapeCanvas = document.createElement('canvas'),
       shapeContext = shapeCanvas.getContext('2d'),
       fontSize = 500,
-      fontFamily = 'Avenir, Helvetica Neue, Helvetica, Arial, sans-serif';
+      fontFamily = IS_MOBILE ? '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif' : 'Avenir, Helvetica Neue, Helvetica, Arial, sans-serif';
 
   function fit() {
     shapeCanvas.width = Math.floor(window.innerWidth / gap) * gap;
